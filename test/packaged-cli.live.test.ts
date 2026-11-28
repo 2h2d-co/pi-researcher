@@ -72,7 +72,6 @@ test(
       HOME: temporary,
       PI_CODING_AGENT_DIR: join(temporary, "agent"),
       PI_OFFLINE: "1",
-      PI_TELEMETRY: "0",
       PI_RESEARCHER_LIVE_API_KEY: token,
     };
     assert.equal(
