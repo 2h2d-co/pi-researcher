@@ -20,4 +20,5 @@ pi-researcher is a Pi package for web search, content retrieval, and research-or
 - Run `mise run check` before committing. It runs `hk check --all --check`, `npm test`, `npm audit`, and `npm run pack:dry`.
 - The release script must run `npm run test:live` against its exact candidate archive before signing. A missing prerequisite or a failed live test blocks the commit and tag. Cover release orchestration offline in `test/release.test.ts` with mocked child processes; never run the real release script in tests.
 - Live tests report every error they meet as a test diagnostic, even when they pass: extension error and warning notices, extension errors, and failed responses. Use `test/support/error-log.ts`. Summarize failed responses by stop reason, HTTP status, and error category; never print provider error text or credentials.
+- Live tests report the measured usage and cost of every test and of the whole run through `test/support/usage-log.ts`. Read it from each test's Pi session before removing the session, also when the test fails.
 - Keep tests in `test/*.test.ts`, code that tests import or load into Pi in `test/support/`, and test data in `test/fixtures/`.

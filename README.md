@@ -55,6 +55,13 @@ worktree, or `PI_TEST_CLI_PATH` to the `dist/bundle/cli.js` of another
 installation of the same Pi version. The test requires the selected CLI to report
 the version of the repository's Pi development dependency.
 
+The live test reports its measured usage as a test diagnostic, also when it fails: requests and
+input, cache-write, cache-read, and output tokens per provider and model, with the cost Pi records
+for them. That covers every response and usage entry in the test's Pi session. The run ends with
+totals per model and the cost per provider. Pi prices the requests at its catalog rates unless
+the provider reports a billed cost. Pi's `openai-codex` subscription login is not billed per
+token, so its figure is what the same requests would cost at API prices.
+
 ## Packaging
 
 This package currently publishes these project files explicitly:

@@ -3,19 +3,26 @@ import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
 import { fileURLToPath } from "node:url";
 import { RpcClient } from "../node_modules/@earendil-works/pi-coding-agent/dist/modes/rpc/rpc-client.js";
 import { researchPrompt } from "../extensions/pi-researcher/index.ts";
 import manifest from "../package.json" with { type: "json" };
 import { describeFailure, errorLog } from "./support/error-log.ts";
 import { archiveEntries, packageArchive } from "./support/package-archive.ts";
+import { UsageLedger } from "./support/usage-log.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const piVersion = manifest.devDependencies["@earendil-works/pi-coding-agent"];
 const model = "gpt-6.2-sol";
 const topic = "the content of marker.txt in the working directory";
 const marker = "pi-researcher-live-marker";
+
+/** Tokens and cost of every live test, reported per test and for the whole run. */
+const liveUsage = new UsageLedger();
+after((context) => {
+  liveUsage.report(context);
+});
 type NotifyRequest = {
   type: "extension_ui_request";
   method: "notify";
@@ -54,7 +61,15 @@ test(
     const token = process.env["PI_RESEARCHER_LIVE_API_KEY"];
     assert.ok(token, "PI_RESEARCHER_LIVE_API_KEY is required");
     const temporary = await mkdtemp(join(tmpdir(), "researcher-cli-live-"));
-    t.after(() => rm(temporary, { recursive: true, force: true }));
+    const sessionFile = join(temporary, "session.jsonl");
+    let rpc: RpcClient | undefined;
+    // Pi stops before its session is read, and usage is read before the session is removed,
+    // also when the test fails.
+    t.after(async () => {
+      await rpc?.stop();
+      await liveUsage.record(t, sessionFile);
+      await rm(temporary, { recursive: true, force: true });
+    });
     // A supplied candidate is the release gate's exact archive; it never falls back to packing.
     const archive = await packageArchive(root, temporary, process.env["PI_PACKAGE_ARCHIVE"]);
     const expected = (await readFile(join(root, ".github/npm-package-files"), "utf8"))
@@ -115,12 +130,12 @@ test(
         "--thinking",
         "low",
         "--session",
-        join(temporary, "session.jsonl"),
+        sessionFile,
         "-e",
         join(temporary, "package"),
       ],
     });
-    t.after(async () => client.stop());
+    rpc = client;
     client.onEvent(errorLog(t).rpcEvent);
     await client.start();
 
