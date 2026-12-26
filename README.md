@@ -2,8 +2,8 @@
 
 Minimal Pi package stub for research-oriented workflows.
 
-Requires Pi `>=1.11.0 <1.12.0`. Releases are validated against Pi 1.11.0. The
-extension refuses to load on a Pi older than 1.11.0, because Pi does not enforce
+Requires Pi `>=1.12.0 <1.13.0`. Releases are validated against Pi 1.12.0. The
+extension refuses to load on a Pi older than 1.12.0, because Pi does not enforce
 the package's peer range when it installs packages.
 
 **Pi's virtual models are not supported.** Releases are validated only with

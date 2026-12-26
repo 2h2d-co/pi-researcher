@@ -9,9 +9,9 @@ import piResearcher, {
   type ResearcherApi,
 } from "../extensions/pi-researcher/index.ts";
 
-test("requires Pi 1.11.0 or later at load time", () => {
-  for (const version of ["1.11.0", "1.11.1", "1.12.0", "2.0.0"]) {
-    assert.equal(atLeastVersion(version, "1.11.0"), true, version);
+test("requires Pi 1.12.0 or later at load time", () => {
+  for (const version of ["1.12.0", "1.12.1", "1.13.0", "2.0.0"]) {
+    assert.equal(atLeastVersion(version, "1.12.0"), true, version);
   }
   for (const version of [
     "0.84.3",
@@ -32,18 +32,19 @@ test("requires Pi 1.11.0 or later at load time", () => {
     "1.9.0",
     "1.9.1",
     "1.10.0",
-    "1.11.0-rc.1",
+    "1.11.0",
+    "1.12.0-rc.1",
     "",
     "latest",
     undefined,
   ]) {
-    assert.equal(atLeastVersion(version, "1.11.0"), false, String(version));
+    assert.equal(atLeastVersion(version, "1.12.0"), false, String(version));
   }
   assert.doesNotThrow(() => requirePiVersion("pi-researcher", VERSION));
-  assert.throws(() => requirePiVersion("pi-researcher", "1.10.0"), {
+  assert.throws(() => requirePiVersion("pi-researcher", "1.11.0"), {
     message:
-      "pi-researcher requires Pi 1.11.0 or later, but the running Pi reports Pi 1.10.0. " +
-      "Exit Pi and start Pi 1.11.0 or later. /reload cannot upgrade the running runtime.",
+      "pi-researcher requires Pi 1.12.0 or later, but the running Pi reports Pi 1.11.0. " +
+      "Exit Pi and start Pi 1.12.0 or later. /reload cannot upgrade the running runtime.",
   });
 });
 
