@@ -111,7 +111,9 @@ async function runRelease(t: TestContext, scenario: Scenario): Promise<Outcome> 
             archives.length === 0 ? candidate : (scenario.rebuild ?? candidate),
           );
           archives.push(archive);
-          stdout = JSON.stringify([{ name: "pi-researcher", version, filename, files }]);
+          stdout = JSON.stringify({
+            "pi-researcher": { name: "pi-researcher", version, filename, files },
+          });
         } else if (verb === "run") {
           assert.deepEqual(args.slice(1), ["run", "test:live"]);
           assert.equal(cwd, root, "The live test must run from the repository root.");
